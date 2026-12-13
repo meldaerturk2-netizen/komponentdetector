@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComponentAI – Elektronik Komponent Tanıma</title>
+<style>
+:root{--bg:#0b1220;--panel:#111b2e;--line:#22314d;--text:#e6edf7;--mute:#8fa1bd;--acc:#22d3ee;--acc2:#34d399;--err:#f87171}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+nav{display:flex;justify-content:space-between;align-items:center;height:60px}
+.logo{font-weight:700;font-size:1.15rem;letter-spacing:.3px}
+.logo span{color:var(--acc)}
+nav a{color:var(--mute);text-decoration:none;font-size:.95rem;margin-left:20px}
+nav a:hover{color:var(--text)}
+.hero{padding:56px 0 32px;border-bottom:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px;background-color:var(--bg)}
+.hero .wrap{background:var(--bg);padding:8px 24px;border-radius:12px;max-width:760px}
+h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 10px}
+h1 span{color:var(--acc)}
+.hero p{color:var(--mute);margin:0;font-size:1.05rem}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.badge{border:1px solid var(--line);color:var(--acc2);border-radius:999px;padding:2px 12px;font-size:.85rem;background:var(--panel)}
+section{padding:40px 0}
+h2{font-size:1.4rem;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.status{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--mute);margin-bottom:16px}
+.dot{width:10px;height:10px;border-radius:50%;background:#f59e0b;flex:none}
+.dot.ok{background:var(--acc2)}.dot.bad{background:var(--err)}
+.stage{aspect-ratio:4/3;background:#0a1020;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;text-align:center;color:var(--mute);padding:10px}
+.stage img,.stage video{width:100%;height:100%;object-fit:contain;display:block}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button,.btn{font:inherit;font-size:.95rem;cursor:pointer;border-radius:8px;padding:9px 16px;border:1px solid var(--line);background:#16233b;color:var(--text)}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--acc);color:#04141a;border-color:var(--acc);font-weight:600}
+.primary:hover:not(:disabled){background:#67e8f9}
+.hidden{display:none!important}
+.result-name{font-size:clamp(1.8rem,4vw,2.4rem);font-weight:700;color:var(--acc);margin:4px 0 2px}
+.result-sub{color:var(--mute);font-size:.95rem;margin-bottom:18px}
+.bar{margin:12px 0}
+.bar .row{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:4px}
+.track{height:10px;background:#0a1020;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.fill{height:100%;width:0;background:var(--mute)}
+.bar.top .fill{background:var(--acc2)}
+.bar.top .row{font-weight:600}
+.empty{color:var(--mute)}
+.msg{border-radius:8px;padding:10px 14px;font-size:.92rem;margin-top:14px;border:1px solid var(--err);color:#fecaca;background:rgba(248,113,113,.08)}
+.warn{color:#fcd34d;font-size:.9rem;margin-top:10px}
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:780px){.about{grid-template-columns:1fr}}
+.about p,.about li{color:var(--mute);font-size:.95rem;margin:0}
+.about h3{margin:0 0 8px;font-size:1.05rem}
+ul{padding-left:18px;margin:0}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:.88rem;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <div class="logo">Component<span>AI</span></div>
+  <div><a href="#analiz">Analiz</a><a href="#hakkinda">Hakkında</a></div>
+</nav></div></header>
+
+<div class="hero"><div class="wrap">
+  <h1>Component<span>AI</span></h1>
+  <p>Elektronik komponent fotoğraflarını yapay zekâ ile analiz eder. Bir fotoğraf yükleyin veya kameranızı kullanın; model direnç, kondansatör, LED ya da transistör olduğunu tahmin etsin.</p>
+  <div class="badges"><span class="badge">Direnç</span><span class="badge">Kondansatör</span><span class="badge">LED</span><span class="badge">Transistör</span></div>
+</div></div>
+
+<section id="analiz"><div class="wrap">
+  <h2>Komponent Analizi</h2>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusText">Model yükleniyor, lütfen bekleyin…</span></div>
+  <div class="grid">
+    <div class="card">
+      <div class="stage" id="stage"><span id="placeholder">Henüz görüntü yok.<br>Fotoğraf yükleyin veya kamerayı açın.</span></div>
+      <div class="btns">
+        <input type="file" id="file" accept="image/*" class="hidden">
+        <button id="btnUpload" disabled>📁 Fotoğraf Yükle</button>
+        <button id="btnCam" disabled>📷 Kamerayı Aç</button>
+        <button id="btnShot" class="primary hidden">Fotoğraf Çek ve Analiz Et</button>
+        <button id="btnStop" class="hidden">Kamerayı Kapat</button>
+        <button id="btnReset" class="hidden">Yeni Analiz</button>
+      </div>
+      <div class="msg hidden" id="err"></div>
+    </div>
+    <div class="card">
+      <div id="emptyState" class="empty">Sonuçlar burada görünecek.</div>
+      <div id="result" class="hidden">
+        <div class="result-sub">Tahmin edilen komponent</div>
+        <div class="result-name" id="topName">–</div>
+        <div class="result-sub" id="topConf">–</div>
+        <div id="bars"></div>
+        <div class="warn hidden" id="lowWarn">Güven düzeyi düşük. Komponenti net ve sade bir arka planda çekmeyi deneyin.</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="hakkinda" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>Proje Hakkında</h2>
+  <div class="about">
+    <div class="card"><h3>Amaç</h3><p>ComponentAI, GEP1020 dersi kapsamında geliştirilmiş bir yapay zekâ projesidir. Amaç, temel elektronik komponentleri fotoğraftan otomatik olarak tanıyan basit ve erişilebilir bir araç oluşturmaktır.</p></div>
+    <div class="card"><h3>Teknoloji</h3><ul><li>Google Teachable Machine ile eğitilmiş görüntü sınıflandırma modeli</li><li>TensorFlow.js ile tarayıcıda çalışan tahmin</li><li>Saf HTML, CSS ve JavaScript</li></ul></div>
+    <div class="card"><h3>Nasıl Çalışır?</h3><p>Görüntü model giriş boyutuna ölçeklenir, sinir ağından geçirilir ve dört sınıfın her biri için olasılık üretilir. Tahminler cihazınızda yapılır; fotoğraflar bir sunucuya gönderilmez.</p></div>
+  </div>
+</div></section>
+
+<footer>ComponentAI · Mekatronik Mühendisliği · GEP1020 Projesi</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+<script>
+const MODEL_URL = "https://teachablemachine.withgoogle.com/models/eqzglPQvz/";
+const TR = {resistor:"Direnç (Resistor)",capacitor:"Kondansatör (Capacitor)",led:"LED",transistor:"Transistör (Transistor)"};
+const $ = id => document.getElementById(id);
+let model = null, stream = null, video = null;
+
+const trName = l => TR[String(l).trim().toLowerCase()] || l;
+function setStatus(t, s){ $("statusText").textContent = t; $("dot").className = "dot " + (s||""); }
+function showErr(t){ const e=$("err"); e.textContent=t; e.classList.toggle("hidden",!t); }
+
+async function loadModel(){
+  if(typeof tmImage === "undefined" || typeof tf === "undefined"){
+    setStatus("Kütüphaneler yüklenemedi.","bad");
+    showErr("TensorFlow.js veya Teachable Machine kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.");
+    return;
+  }
+  try{
+    model = await tmImage.load(MODEL_URL+"model.json", MODEL_URL+"metadata.json");
+    setStatus("Model hazır. Analiz için fotoğraf yükleyebilirsiniz.","ok");
+    $("btnUpload").disabled = false; $("btnCam").disabled = false;
+  }catch(e){
+    console.error(e);
+    setStatus("Model yüklenemedi.","bad");
+    showErr("Model yüklenemedi. İnternet bağlantınızı ve model bağlantısının herkese açık olduğunu kontrol edin, sonra sayfayı yenileyin.");
+  }
+}
+
+async function analyze(source){
+  showErr("");
+  if(!model){ showErr("Model henüz hazır değil."); return; }
+  try{
+    const preds = await model.predict(source);
+    render(preds);
+  }catch(e){
+    console.error(e);
+    showErr("Analiz sırasında bir hata oluştu. Lütfen farklı bir fotoğraf deneyin.");
+  }
+}
+
+function render(preds){
+  const sorted = [...preds].sort((a,b)=>b.probability-a.probability);
+  const top = sorted[0];
+  $("emptyState").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  $("topName").textContent = trName(top.className);
+  $("topConf").textContent = "Güven: %" + (top.probability*100).toFixed(1);
+  $("lowWarn").classList.toggle("hidden", top.probability >= 0.6);
+  $("bars").innerHTML = sorted.map((p,i)=>{
+    const pc=(p.probability*100).toFixed(1);
+    return `<div class="bar ${i===0?"top":""}"><div class="row"><span>${trName(p.className)}</span><span>%${pc}</span></div><div class="track"><div class="fill" style="width:${pc}%"></div></div></div>`;
+  }).join("");
+}
+
+function showImage(img){
+  stopCam();
+  const st = $("stage"); st.innerHTML = ""; st.appendChild(img);
+  $("btnReset").classList.remove("hidden");
+}
+
+$("btnUpload").onclick = () => $("file").click();
+$("file").onchange = e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if(!f) return;
+  if(!f.type.startsWith("image/")){ showErr("Lütfen geçerli bir görüntü dosyası (JPG, PNG, WebP) seçin."); return; }
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => { showImage(img); analyze(img); };
+  img.onerror = () => showErr("Görüntü okunamadı. Farklı bir dosya deneyin.");
+  img.src = url;
+};
+
+$("btnCam").onclick = async () => {
+  showErr("");
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showErr("Bu tarayıcı kamera erişimini desteklemiyor veya sayfa güvenli bağlamda (localhost/https) açılmadı."); return;
+  }
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    video = document.createElement("video");
+    video.srcObject = stream; video.playsInline = true; video.muted = true;
+    await video.play();
+    const st=$("stage"); st.innerHTML=""; st.appendChild(video);
+    ["btnShot","btnStop"].forEach(i=>$(i).classList.remove("hidden"));
+    $("btnCam").classList.add("hidden");
+  }catch(e){
+    console.error(e);
+    const m = e.name==="NotAllowedError" ? "Kamera izni verilmedi. Tarayıcı adres çubuğundan izin verip tekrar deneyin."
+      : e.name==="NotFoundError" ? "Kamera bulunamadı."
+      : "Kamera açılamadı: " + (e.message||e.name);
+    showErr(m);
+  }
+};
+
+function stopCam(){
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  video=null;
+  ["btnShot","btnStop"].forEach(i=>$(i).classList.add("hidden"));
+  $("btnCam").classList.remove("hidden");
+}
+$("btnStop").onclick = () => { stopCam(); resetStage(); };
+
+$("btnShot").onclick = () => {
+  if(!video || !video.videoWidth){ showErr("Kamera görüntüsü henüz hazır değil."); return; }
+  const c = document.createElement("canvas");
+  c.width = video.videoWidth; c.height = video.videoHeight;
+  c.getContext("2d").drawImage(video,0,0,c.width,c.height);
+  const img = new Image();
+  img.onload = () => { showImage(img); analyze(img); };
+  img.src = c.toDataURL("image/jpeg",0.92);
+};
+
+function resetStage(){
+  $("stage").innerHTML = '<span id="placeholder">Henüz görüntü yok.<br>Fotoğraf yükleyin veya kamerayı açın.</span>';
+  $("result").classList.add("hidden"); $("emptyState").classList.remove("hidden");
+  $("btnReset").classList.add("hidden"); showErr("");
+}
+$("btnReset").onclick = () => { stopCam(); resetStage(); };
+
+loadModel();
+</script>
+</body>
+</html>
